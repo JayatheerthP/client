@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User and Account Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #token {
+            word-break: break-all;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Signup Section -->
+        <div class="section">
+            <h2>Signup</h2>
+            <form id="signupForm">
+                <label>Full Name:</label>
+                <input type="text" id="signupFullName" autocomplete="off" required><br>
+                <label>Email:</label>
+                <input type="email" id="signupEmail" autocomplete="off" required><br>
+                <label>Password:</label>
+                <input type="password" id="signupPassword" autocomplete="off" required><br>
+                <label>Date of Birth:</label>
+                <input type="date" id="signupDob" autocomplete="off" required><br>
+                <label>Phone Number:</label>
+                <input type="text" id="signupPhone" autocomplete="off" required><br>
+                <label>Address:</label>
+                <input type="text" id="signupAddress" autocomplete="off" required><br>
+                <button type="submit">Signup</button>
+            </form>
+            <p id="signupResponse"></p>
+        </div>
+
+        <!-- Signin Section -->
+        <div class="section">
+            <h2>Signin</h2>
+            <form id="signinForm">
+                <label>Email:</label>
+                <input type="email" id="signinEmail" autocomplete="off" required><br>
+                <label>Password:</label>
+                <input type="password" id="signinPassword" autocomplete="off" required><br>
+                <button type="submit">Signin</button>
+            </form>
+            <p id="signinResponse"></p>
+            <p>Token: <span id="token"></span></p>
+        </div>
+
+        <!-- Create Account Section -->
+        <div class="section">
+            <h2>Create Account</h2>
+            <form id="createAccountForm">
+                <label>Account Type:</label>
+                <select id="accountType" autocomplete="off" required>
+                    <option value="SALARY">SALARY</option>
+                    <option value="SAVINGS">SAVINGS</option>
+                    <option value="RD">RD</option>
+                    <option value="FD">FD</option>
+                </select><br>
+                <label>Currency:</label>
+                <input type="text" id="currency" autocomplete="off" required><br>
+                <label>Branch:</label>
+                <input type="text" id="branch" autocomplete="off" required><br>
+                <label>Initial Deposit:</label>
+                <input type="number" id="initialDeposit" autocomplete="off" required><br>
+                <button type="submit">Create Account</button>
+            </form>
+            <p id="accountResponse"></p>
+        </div>
+
+        <!-- Transfer Money Section -->
+        <div class="section">
+            <h2>Transfer Money</h2>
+            <form id="transferForm">
+                <label>From Account Number:</label>
+                <input type="text" id="fromAccount" autocomplete="off" required><br>
+                <label>To Account Number:</label>
+                <input type="text" id="toAccount" autocomplete="off" required><br>
+                <label>Amount:</label>
+                <input type="number" id="amount" autocomplete="off" required><br>
+                <label>Description:</label>
+                <input type="text" id="description" autocomplete="off" required><br>
+                <button type="submit">Transfer</button>
+            </form>
+            <p id="transferResponse"></p>
+        </div>
+    </div>
+
+    <script>
+        let authToken = null;
+
+        // Signup Form Submission
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                fullName: document.getElementById('signupFullName').value,
+                email: document.getElementById('signupEmail').value,
+                password: document.getElementById('signupPassword').value,
+                dateOfBirth: document.getElementById('signupDob').value,
+                phoneNumber: document.getElementById('signupPhone').value,
+                address: document.getElementById('signupAddress').value
+            };
+            try {
+                const response = await fetch('http://localhost:8085/userservice/api/v1/users/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                document.getElementById('signupResponse').textContent = JSON.stringify(result);
+            } catch (error) {
+                document.getElementById('signupResponse').textContent = 'Error: ' + error.message;
+            }
+        });
+
+        // Signin Form Submission
+        document.getElementById('signinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                email: document.getElementById('signinEmail').value,
+                password: document.getElementById('signinPassword').value
+            };
+            try {
+                const response = await fetch('http://localhost:8085/userservice/api/v1/users/signin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    authToken = result.token; // Store token
+                    document.getElementById('token').textContent = authToken;
+                    document.getElementById('signinResponse').textContent = 'Signin Successful';
+                } else {
+                    document.getElementById('signinResponse').textContent = JSON.stringify(result);
+                }
+            } catch (error) {
+                document.getElementById('signinResponse').textContent = 'Error: ' + error.message;
+            }
+        });
+
+        // Create Account Form Submission
+        document.getElementById('createAccountForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!authToken) {
+                document.getElementById('accountResponse').textContent = 'Error: Please sign in first.';
+                return;
+            }
+            const data = {
+                accountType: document.getElementById('accountType').value,
+                currency: document.getElementById('currency').value,
+                branch: document.getElementById('branch').value,
+                initialDeposit: document.getElementById('initialDeposit').value
+            };
+            try {
+                const response = await fetch('http://localhost:8085/accountservice/api/v1/accounts/createaccount', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                document.getElementById('accountResponse').textContent = JSON.stringify(result);
+            } catch (error) {
+                document.getElementById('accountResponse').textContent = 'Error: ' + error.message;
+            }
+        });
+
+        // Transfer Money Form Submission
+        document.getElementById('transferForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!authToken) {
+                document.getElementById('transferResponse').textContent = 'Error: Please sign in first.';
+                return;
+            }
+            const data = {
+                transactionType: 'TRANSFER',
+                fromAccountNumber: document.getElementById('fromAccount').value,
+                toAccountNumber: document.getElementById('toAccount').value,
+                amount: document.getElementById('amount').value,
+                description: document.getElementById('description').value
+            };
+            try {
+                const response = await fetch('http://localhost:8085/transactionservice/api/v1/transactions/transact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                document.getElementById('transferResponse').textContent = JSON.stringify(result);
+            } catch (error) {
+                document.getElementById('transferResponse').textContent = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+
+</html>
